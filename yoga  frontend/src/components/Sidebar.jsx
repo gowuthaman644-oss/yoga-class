@@ -11,12 +11,15 @@ import {
     LogOut,
     ShieldCheck
 } from 'lucide-react'
+import { toast } from './ToastContainer'
 
 const Sidebar = () => {
     const navigate = useNavigate()
+    const user = JSON.parse(localStorage.getItem('nebula-user') || '{}')
+    const dashboardPath = user.role === 'ADMIN' ? '/app/admin-dashboard' : (user.role === 'USER' ? '/app/user-dashboard' : '/app/dashboard')
 
     const navItems = [
-        { path: '/app/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+        { path: dashboardPath, icon: LayoutDashboard, label: 'Dashboard' },
         { path: '/app/members', icon: Users, label: 'Members' },
         { path: '/app/attendance', icon: ClipboardCheck, label: 'Attendance' },
         { path: '/app/classes', icon: Dumbbell, label: 'Classes' },
@@ -52,9 +55,14 @@ const Sidebar = () => {
             </nav>
 
             <div style={styles.footer}>
-                <button style={styles.logoutBtn} onClick={() => navigate('/')} aria-label="Back to Home">
+                <button style={styles.logoutBtn} onClick={() => {
+                    localStorage.removeItem('nebula-token')
+                    localStorage.removeItem('nebula-user')
+                    toast.success('Logged out successfully')
+                    navigate('/login')
+                }} aria-label="Logout">
                     <LogOut size={20} />
-                    <span>Back to Home</span>
+                    <span>Logout</span>
                 </button>
                 <p style={styles.version}>Version 1.0.0</p>
             </div>
@@ -103,6 +111,8 @@ const styles = {
         flexDirection: 'column',
         gap: '0.5rem',
         padding: '0 1rem',
+        overflowY: 'auto',
+        minHeight: 0, // Crucial for nested flex scrolling
     },
     navLink: {
         display: 'flex',

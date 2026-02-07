@@ -26,6 +26,40 @@ const Settings = () => {
         toast.info(`${key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1')} updated`)
     }
 
+    const handleDownloadBackup = () => {
+        const backupData = {
+            profile,
+            preferences,
+            timestamp: new Date().toISOString(),
+            version: '1.0.0'
+        }
+        const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' })
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `celestial-zen-backup-${new Date().toISOString().split('T')[0]}.json`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        URL.revokeObjectURL(url)
+        toast.success("Backup generated and download started!")
+    }
+
+    const handleRestoreDefaults = () => {
+        if (window.confirm("Are you sure you want to restore factory defaults? This will clear all your local preferences and saved dashboard states.")) {
+            // Clear nebula-related local storage items
+            Object.keys(localStorage).forEach(key => {
+                if (key.startsWith('nebula-')) {
+                    localStorage.removeItem(key)
+                }
+            })
+            toast.warning("Restoring factory defaults...")
+            setTimeout(() => {
+                window.location.reload()
+            }, 1500)
+        }
+    }
+
     return (
         <div style={styles.container}>
             <div style={styles.header}>
@@ -139,8 +173,8 @@ const Settings = () => {
                             <div style={styles.progressFill} />
                         </div>
                         <div style={styles.storageActions}>
-                            <Button variant="outline" icon={RotateCcw}>Restore Factory Defaults</Button>
-                            <Button variant="primary" icon={Database}>Download Full Backup</Button>
+                            <Button variant="outline" icon={RotateCcw} onClick={handleRestoreDefaults}>Restore Factory Defaults</Button>
+                            <Button variant="primary" icon={Database} onClick={handleDownloadBackup}>Download Full Backup</Button>
                         </div>
                     </div>
                 </div>

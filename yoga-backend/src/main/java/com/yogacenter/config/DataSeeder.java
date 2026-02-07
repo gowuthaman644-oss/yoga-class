@@ -18,7 +18,7 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        if (userRepository.count() == 0) {
+        if (userRepository.findByUsername("admin").isEmpty()) {
             User admin = new User();
             admin.setUsername("admin");
             admin.setPassword(passwordEncoder.encode("admin123"));
@@ -26,6 +26,16 @@ public class DataSeeder implements CommandLineRunner {
             admin.setRole("ADMIN");
             userRepository.save(admin);
             System.out.println("Default admin user created: admin / admin123");
+        }
+
+        if (userRepository.findByUsername("user").isEmpty()) {
+            User user = new User();
+            user.setUsername("user");
+            user.setPassword(passwordEncoder.encode("admin123"));
+            user.setEmail("user@yogacenter.com");
+            user.setRole("USER");
+            userRepository.save(user);
+            System.out.println("Default user account created: user / admin123");
         }
     }
 }
